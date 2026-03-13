@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore. Play. Teach. — NERIC AI Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1a3560;
+  --navy-deep: #0f2040;
+  --navy-mid: #243d6e;
+  --gold: #f5a800;
+  --gold-light: #ffd166;
+  --gold-pale: #fff8e7;
+  --white: #ffffff;
+  --off-white: #f8f7f4;
+  --text: #1a1a2e;
+  --text-mid: #3d4a5c;
+  --text-light: #6b7a8d;
+  --border: #e4e0d8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--white);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex; align-items:center; justify-content:space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: var(--navy);
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links { display:flex; gap:32px; align-items:center; }
+.nav-links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-mid);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: var(--navy); }
+.nav-cta {
+  background: var(--navy) !important;
+  color: var(--white) !important;
+  padding: 8px 20px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+}
+.nav-cta:hover { background: var(--navy-mid) !important; color: var(--white) !important; }
+
+/* ── HERO ── */
+.hero {
+  padding-top: 64px;
+  background: var(--navy-deep);
+  position: relative;
+  overflow: hidden;
+  min-height: 92vh;
+  display: flex; align-items: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='92' viewBox='0 0 80 92' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 L80 23 L80 69 L40 92 L0 69 L0 23Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 80px 92px;
+}
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(245,168,0,0.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index:1;
+  max-width: 1100px; margin: 0 auto;
+  padding: 80px 40px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(245,168,0,0.12);
+  border: 1px solid rgba(245,168,0,0.3);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+}
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(44px, 5vw, 64px);
+  color: var(--white);
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+.hero-sub {
+  font-size: 17px;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.7;
+  margin-bottom: 36px;
+  max-width: 460px;
+}
+.hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.btn-primary {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border: none; border-radius: 8px;
+  padding: 14px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-outline {
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 14px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+}
+.btn-outline:hover { border-color: rgba(255,255,255,0.4); color: white; }
+
+/* hero phases */
+.hero-phases { display:flex; flex-direction:column; gap:16px; }
+.phase-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display: flex; align-items: flex-start; gap: 16px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.phase-card:hover { background: rgba(255,255,255,0.08); border-color: rgba(245,168,0,0.3); }
+.phase-icon {
+  width: 44px; height: 44px;
+  background: rgba(245,168,0,0.12);
+  border-radius: 10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 20px; flex-shrink:0;
+}
+.phase-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 4px;
+}
+.phase-title { font-size: 16px; font-weight: 600; color: var(--white); margin-bottom: 4px; }
+.phase-desc { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+
+/* ── SECTIONS ── */
+section { padding: 96px 40px; }
+.section-inner { max-width: 1100px; margin: 0 auto; }
+.section-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(32px, 4vw, 46px);
+  color: var(--navy);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+.section-lead {
+  font-size: 16px; color: var(--text-mid);
+  line-height: 1.75; max-width: 560px;
+  margin-bottom: 56px;
+}
+
+/* ── CHOICE BOARD SECTION ── */
+#quiz { background: var(--off-white); }
+.quiz-embed-wrap {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 4px 40px rgba(26,53,96,0.08);
+}
+.quiz-embed-inner {
+  background: var(--navy-deep);
+  padding: 0;
+}
+
+/* quiz app styles (self-contained) */
+.qapp { background:#1a3560; font-family:'DM Sans',sans-serif; display:flex; flex-direction:column; }
+.qapp .top-bar { padding:16px 28px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(245,168,0,0.2); }
+.qapp .logo-t { font-family:'DM Serif Display',serif; font-size:16px; color:#f5a800; }
+.qapp .logo-s { font-size:10px; color:rgba(255,255,255,0.45); letter-spacing:0.07em; text-transform:uppercase; margin-top:2px; }
+.qapp .made { font-size:10px; color:rgba(255,255,255,0.3); text-align:right; line-height:1.6; }
+.qapp .made b { color:rgba(245,168,0,0.6); font-weight:400; }
+.qapp .gbar { height:3px; background:#f5a800; }
+.qapp .qscreen { display:none; flex-direction:column; }
+.qapp .qscreen.on { display:flex; }
+.qapp .wbody { padding:36px 32px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; }
+.qapp .wtitle { font-family:'DM Serif Display',serif; font-size:24px; color:#fff; line-height:1.2; }
+.qapp .wtitle span { color:#f5a800; font-style:italic; }
+.qapp .wdesc { font-size:12px; color:rgba(255,255,255,0.6); line-height:1.7; max-width:380px; }
+.qapp .wdesc b { color:rgba(255,255,255,0.85); }
+.qapp .cnote { background:rgba(245,168,0,0.08); border:1px solid rgba(245,168,0,0.2); border-radius:8px; padding:12px 16px; max-width:380px; }
+.qapp .cnote p { font-size:11px; color:rgba(255,255,255,0.55); line-height:1.7; }
+.qapp .cnote p b { color:#f5a800; }
+.qapp button.wstart { background:#ffffff; color:#1a3560; border:none; border-radius:8px; padding:12px 28px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+.qapp button.wstart:hover { background:#f0f0f0; }
+.qapp .qbody { padding:28px 32px 24px; display:flex; flex-direction:column; }
+.qapp .prow { display:flex; align-items:center; gap:10px; margin-bottom:24px; }
+.qapp .pbg { flex:1; height:3px; background:rgba(255,255,255,0.1); border-radius:2px; }
+.qapp .pfill { height:3px; background:#f5a800; border-radius:2px; transition:width 0.3s; width:33%; }
+.qapp .ptxt { font-size:10px; color:rgba(255,255,255,0.3); min-width:32px; text-align:right; }
+.qapp .qnum { font-size:9px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:#f5a800; margin-bottom:8px; }
+.qapp .qtxt { font-size:15px; color:#fff; line-height:1.4; margin-bottom:20px; font-weight:500; }
+.qapp .opts { display:flex; flex-direction:column; gap:8px; }
+.qapp .opt { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:12px 14px; cursor:pointer; display:flex; align-items:flex-start; gap:11px; transition:background 0.12s,border-color 0.12s; }
+.qapp .opt:hover { background:rgba(245,168,0,0.1); border-color:rgba(245,168,0,0.35); }
+.qapp .opt.sel { background:rgba(245,168,0,0.14); border-color:#f5a800; }
+.qapp .dring { width:16px; height:16px; border-radius:50%; border:1.5px solid rgba(255,255,255,0.25); flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; }
+.qapp .opt.sel .dring { background:#f5a800; border-color:#f5a800; }
+.qapp .dinn { width:6px; height:6px; border-radius:50%; background:#1a3560; opacity:0; }
+.qapp .opt.sel .dinn { opacity:1; }
+.qapp .olbl { font-size:12px; color:rgba(255,255,255,0.75); line-height:1.45; }
+.qapp .opt.sel .olbl { color:#fff; }
+.qapp .qfoot { padding:16px 32px 24px; display:flex; justify-content:flex-end; }
+.qapp button.bnext { background:#ffffff; color:#1a3560; border:none; border-radius:8px; padding:10px 22px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; opacity:0.3; pointer-events:none; transition:opacity 0.15s; }
+.qapp button.bnext.on { opacity:1; pointer-events:all; }
+.qapp button.bnext.on:hover { background:#f0f0f0; }
+.qapp .rbody { padding:24px 32px 32px; display:flex; flex-direction:column; }
+.qapp .rtag { display:inline-flex; background:rgba(245,168,0,0.12); border:1px solid rgba(245,168,0,0.3); border-radius:20px; padding:3px 12px; font-size:9px; color:#f5a800; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; align-self:flex-start; }
+.qapp .rlbl { font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:4px; }
+.qapp .rtool { font-family:'DM Serif Display',serif; font-size:26px; color:#fff; margin-bottom:3px; }
+.qapp .rsub { font-size:12px; color:#f5a800; margin-bottom:14px; }
+.qapp .rdiv { height:1px; background:rgba(255,255,255,0.07); margin-bottom:14px; }
+.qapp .rbox { border-radius:8px; padding:13px 15px; margin-bottom:10px; }
+.qapp .rbox.dk { background:rgba(255,255,255,0.05); }
+.qapp .rbox.gd { background:rgba(245,168,0,0.09); border:1px solid rgba(245,168,0,0.18); }
+.qapp .rbox.sb { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); }
+.qapp .rlabel { font-size:9px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.3); margin-bottom:6px; }
+.qapp .rlabel.g { color:#f5a800; }
+.qapp .rtext { font-size:11.5px; color:rgba(255,255,255,0.72); line-height:1.65; }
+.qapp .rtext.it { font-style:italic; color:rgba(255,255,255,0.82); }
+.qapp .racts { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.qapp button.blaunch { background:#ffffff; color:#1a3560; border:none; border-radius:8px; padding:11px 22px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+.qapp button.blaunch:hover { background:#f0f0f0; }
+.qapp button.bagain { background:#f5a800; color:#1a3560; border:none; border-radius:8px; padding:11px 18px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+.qapp button.bagain:hover { opacity:0.9; }
+
+/* ── ACTIVITY GUIDES ── */
+#activities { background: var(--white); }
+.activities-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+}
+.activity-card {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.activity-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(26,53,96,0.1); }
+.card-header {
+  background: var(--navy);
+  padding: 24px 24px 20px;
+  position: relative; overflow:hidden;
+}
+.card-header-bg {
+  position:absolute; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='69' viewBox='0 0 60 69' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 17 L60 52 L30 69 L0 52 L0 17Z' fill='none' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 60px 69px;
+}
+.card-emoji { font-size: 28px; margin-bottom: 12px; position:relative; z-index:1; }
+.card-phase { font-size: 9px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color: var(--gold); margin-bottom:4px; position:relative; z-index:1; }
+.card-name { font-family:'DM Serif Display',serif; font-size:22px; color: var(--white); line-height:1.1; position:relative; z-index:1; }
+.card-body { padding: 22px 24px 24px; }
+.card-desc { font-size:13px; color: var(--text-mid); line-height:1.65; margin-bottom:18px; }
+.card-steps { list-style:none; display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.card-steps li {
+  display: flex; gap:10px; align-items:flex-start;
+  font-size:12px; color: var(--text-mid); line-height:1.5;
+}
+.step-num {
+  min-width: 20px; height: 20px;
+  background: var(--navy);
+  color: var(--white);
+  border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:600; flex-shrink:0; margin-top:1px;
+}
+.card-prompt {
+  background: rgba(245,168,0,0.08);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-mid);
+  line-height: 1.6;
+  font-style: italic;
+  margin-bottom: 18px;
+}
+.card-prompt strong { color: var(--navy); font-style:normal; font-weight:600; }
+.btn-card {
+  display: inline-flex; align-items:center; gap:6px;
+  background: var(--navy);
+  color: var(--white);
+  border: none; border-radius: 7px;
+  padding: 10px 18px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; text-decoration:none;
+  transition: background 0.15s;
+}
+.btn-card:hover { background: var(--navy-mid); }
+
+/* ── RESOURCES ── */
+#resources { background: var(--off-white); }
+.resources-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.resource-section-title {
+  font-size: 11px; font-weight:600; letter-spacing:0.12em;
+  text-transform:uppercase; color: var(--navy);
+  margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--gold);
+}
+.resource-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display:flex; gap:14px; align-items:flex-start;
+  text-decoration:none;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.resource-card:hover { box-shadow: 0 4px 20px rgba(26,53,96,0.08); transform: translateY(-1px); }
+.resource-icon {
+  width: 40px; height: 40px;
+  background: var(--navy);
+  border-radius: 8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.resource-name { font-size:14px; font-weight:600; color:var(--navy); margin-bottom:3px; }
+.resource-desc { font-size:12px; color:var(--text-light); line-height:1.5; }
+.resource-tag {
+  display:inline-block; margin-top:6px;
+  background: rgba(245,168,0,0.12);
+  color: #8a5e00;
+  border-radius:4px; padding:2px 8px;
+  font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+}
+
+/* download cards */
+.downloads-col { display:flex; flex-direction:column; gap:16px; }
+.download-card {
+  background: var(--navy);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display:flex; align-items:center; gap:16px;
+  position:relative; overflow:hidden;
+}
+.download-card-bg {
+  position:absolute; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='69' viewBox='0 0 60 69' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0 L60 17 L60 52 L30 69 L0 52 L0 17Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.05'/%3E%3C/svg%3E");
+  background-size:60px 69px;
+}
+.dl-icon { font-size:28px; flex-shrink:0; position:relative;z-index:1; }
+.dl-info { flex:1; position:relative;z-index:1; }
+.dl-name { font-size:15px; font-weight:600; color:var(--white); margin-bottom:3px; }
+.dl-desc { font-size:12px; color:rgba(255,255,255,0.55); line-height:1.5; }
+.btn-dl {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border:none; border-radius:7px;
+  padding:9px 16px;
+  font-family:'DM Sans',sans-serif;
+  font-size:12px; font-weight:600;
+  cursor:pointer; text-decoration:none;
+  white-space:nowrap; position:relative;z-index:1;
+  transition:opacity 0.15s;
+}
+.btn-dl:hover { opacity:0.9; }
+
+/* ── AI TOOLS LINKS ── */
+#tools { background: var(--white); }
+.tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tool-link {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 20px;
+  text-decoration:none;
+  display:block;
+  transition: all 0.15s;
+}
+.tool-link:hover { border-color: var(--navy); background: var(--white); transform:translateY(-2px); box-shadow: 0 6px 24px rgba(26,53,96,0.08); }
+.tool-emoji { font-size:24px; margin-bottom:10px; }
+.tool-name { font-size:14px; font-weight:600; color:var(--navy); margin-bottom:4px; }
+.tool-cat { font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.tool-desc { font-size:12px; color:var(--text-light); line-height:1.5; }
+.tool-arrow { font-size:11px; color:var(--navy); font-weight:600; margin-top:10px; display:block; }
+
+/* ── ABOUT ── */
+#about { background: var(--navy-deep); position:relative; overflow:hidden; }
+#about::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='92' viewBox='0 0 80 92' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 L80 23 L80 69 L40 92 L0 69 L0 23Z' fill='none' stroke='%23ffffff' stroke-width='0.4' stroke-opacity='0.04'/%3E%3C/svg%3E");
+  background-size:80px 92px;
+}
+.about-inner { position:relative; z-index:1; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about-tag { font-size:10px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+.about-title { font-family:'DM Serif Display',serif; font-size:clamp(28px,3.5vw,42px); color:var(--white); line-height:1.1; margin-bottom:20px; }
+.about-title em { font-style:italic; color:var(--gold); }
+.about-text { font-size:14px; color:rgba(255,255,255,0.65); line-height:1.8; margin-bottom:14px; }
+.about-contact { margin-top:28px; }
+.contact-label { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-bottom:12px; }
+.contact-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.contact-dot { width:6px; height:6px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+.contact-text { font-size:14px; color:rgba(255,255,255,0.75); }
+.contact-text a { color:var(--gold); text-decoration:none; }
+.about-card {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px; padding:32px;
+}
+.about-card-title { font-family:'DM Serif Display',serif; font-size:20px; color:var(--white); margin-bottom:20px; }
+.pillar { display:flex; gap:14px; align-items:flex-start; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.07); }
+.pillar:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.pillar-icon { width:38px; height:38px; border-radius:8px; background:rgba(245,168,0,0.12); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.pillar-title { font-size:13px; font-weight:600; color:var(--white); margin-bottom:3px; }
+.pillar-desc { font-size:12px; color:rgba(255,255,255,0.5); line-height:1.5; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--navy-deep);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 32px 40px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.footer-logo { font-family:'DM Serif Display',serif; font-size:16px; color:rgba(255,255,255,0.5); }
+.footer-logo span { color:var(--gold); }
+.footer-text { font-size:11px; color:rgba(255,255,255,0.25); text-align:center; }
+.footer-right { font-size:11px; color:rgba(255,255,255,0.3); text-align:right; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:900px) {
+  .hero-content, .about-inner { grid-template-columns:1fr; gap:40px; }
+  .activities-grid, .tools-grid { grid-template-columns:1fr; }
+  .resources-grid { grid-template-columns:1fr; }
+  nav { padding:0 20px; }
+  .nav-links { display:none; }
+  section { padding:64px 20px; }
+  .hero-content { padding:60px 20px; }
+  footer { flex-direction:column; gap:12px; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Explore. Play. <span>Teach.</span></a>
+  <div class="nav-links">
+    <a href="#quiz">Find My Activity</a>
+    <a href="#activities">Activity Guides</a>
+    <a href="#resources">Resources</a>
+    <a href="#tools">AI Tools</a>
+    <a href="#about">About</a>
+    <a href="#about" class="nav-cta">Contact Julia</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-badge">✦ CoSN 2026 · NERIC AI Playground</div>
+      <h1 class="hero-title">AI in Action<br/>for District<br/><em>Leaders.</em></h1>
+      <p class="hero-sub">Practical AI integration aligned to leadership, policy, and practice. Explore the tools. Try the activities. Leave with a plan.</p>
+      <div class="hero-actions">
+        <a href="#quiz" class="btn-primary">Find my activity →</a>
+        <a href="#activities" class="btn-outline">See all tools</a>
+      </div>
+    </div>
+    <div class="hero-phases">
+      <div class="phase-card">
+        <div class="phase-icon">🔭</div>
+        <div>
+          <div class="phase-label">Phase 1</div>
+          <div class="phase-title">Explore</div>
+          <div class="phase-desc">Understand the AI landscape. Evaluate tools. Build a governance foundation.</div>
+        </div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-icon">🎮</div>
+        <div>
+          <div class="phase-label">Phase 2</div>
+          <div class="phase-title">Play</div>
+          <div class="phase-desc">Pilot in low-risk spaces. Experiment safely. Build staff confidence.</div>
+        </div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-icon">🏫</div>
+        <div>
+          <div class="phase-label">Phase 3</div>
+          <div class="phase-title">Teach</div>
+          <div class="phase-desc">Scale culture across your system. Build capacity. Lead with intention.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ / CHOICE BOARD -->
+<section id="quiz">
+  <div class="section-inner">
+    <div class="section-tag">✦ Interactive Activity Finder</div>
+    <h2 class="section-title">Not sure where to <em>start?</em></h2>
+    <p class="section-lead">Answer 3 quick questions and get a personalized recommendation — plus a tip on how to get the most out of the activity.</p>
+    <div class="quiz-embed-wrap">
+      <div class="qapp">
+        <div class="top-bar">
+          <div><div class="logo-t">Explore. Play. Teach.</div><div class="logo-s">CoSN 2026 · AI Playground · NERIC</div></div>
+          <div class="made">Built by <b>Julia Motler</b><br/>at NERIC using <b>Claude AI</b></div>
+        </div>
+        <div class="gbar"></div>
+        <div class="qscreen on" id="q-welcome">
+          <div class="wbody">
+            <svg width="64" height="64" viewBox="0 0 72 72" fill="none"><polygon points="36,4 66,20 66,52 36,68 6,52 6,20" fill="rgba(245,168,0,0.12)" stroke="#f5a800" stroke-width="1.5"/><polygon points="36,16 56,27 56,45 36,56 16,45 16,27" fill="none" stroke="rgba(245,168,0,0.3)" stroke-width="1"/><text x="36" y="43" text-anchor="middle" font-size="22" fill="#f5a800">🧭</text></svg>
+            <div class="wtitle">Find your<br/><span>perfect AI activity</span></div>
+            <div class="wdesc">Answer <b>3 quick questions</b> and we'll recommend the best tool for you — plus a personalized tip on how to get the most out of it.</div>
+            <div class="cnote"><p>This app was built by <b>Julia Motler</b> at NERIC using <b>Claude AI</b> — the same kind of tool you're here to explore. Pretty meta, right?</p></div>
+            <button class="wstart" id="q-start">Let's find your activity →</button>
+          </div>
+        </div>
+        <div class="qscreen" id="q-quiz">
+          <div class="qbody">
+            <div class="prow"><div class="pbg"><div class="pfill" id="qprog"></div></div><div class="ptxt" id="qprogtxt">1/3</div></div>
+            <div class="qnum" id="qnum">Question 1 of 3</div>
+            <div class="qtxt" id="qtxt"></div>
+            <div class="opts" id="qopts"></div>
+          </div>
+          <div class="qfoot"><button class="bnext" id="qnext">Next →</button></div>
+        </div>
+        <div class="qscreen" id="q-result">
+          <div class="rbody">
+            <div class="rtag">✦ Your recommendation</div>
+            <div class="rlbl">We think you should start with</div>
+            <div class="rtool" id="rtool"></div>
+            <div class="rsub" id="rsub"></div>
+            <div class="rdiv"></div>
+            <div class="rbox dk"><div class="rlabel">Why this activity?</div><div class="rtext" id="rwhy"></div></div>
+            <div class="rbox gd"><div class="rlabel g">Your personalized tip</div><div class="rtext" id="rtip"></div></div>
+            <div class="rbox sb"><div class="rlabel">Try this first prompt</div><div class="rtext it" id="rprompt"></div></div>
+            <div class="racts">
+              <button class="blaunch" id="rlaunch">Open the tool →</button>
+              <button class="bagain" id="ragain">Start over</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACTIVITY GUIDES -->
+<section id="activities">
+  <div class="section-inner">
+    <div class="section-tag">✦ Activity Guides</div>
+    <h2 class="section-title">Three tools. Endless <em>possibilities.</em></h2>
+    <p class="section-lead">Each station has a Chromebook ready to go. Pick a tool, follow the steps, and try the prompt. No login required for most.</p>
+    <div class="activities-grid">
+
+      <div class="activity-card">
+        <div class="card-header">
+          <div class="card-header-bg"></div>
+          <div class="card-emoji">📓</div>
+          <div class="card-phase">Research & Curriculum</div>
+          <div class="card-name">NotebookLM</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Upload any document — a lesson plan, policy, article — and instantly get summaries, discussion questions, and key insights. Google's most impressive AI tool for educators.</p>
+          <ul class="card-steps">
+            <li><span class="step-num">1</span>Go to notebooklm.google.com and sign in with Google</li>
+            <li><span class="step-num">2</span>Create a new notebook and upload a document or paste a URL</li>
+            <li><span class="step-num">3</span>Ask it a question or try the Audio Overview feature</li>
+            <li><span class="step-num">4</span>Notice how it only uses your sources — no hallucinations</li>
+          </ul>
+          <div class="card-prompt"><strong>Try this prompt:</strong> "What are the 5 most important ideas in this document, and what discussion questions could I use with students?"</div>
+          <a href="https://notebooklm.google.com" target="_blank" class="btn-card">Open NotebookLM ↗</a>
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div class="card-header">
+          <div class="card-header-bg"></div>
+          <div class="card-emoji">🏫</div>
+          <div class="card-phase">Student Engagement</div>
+          <div class="card-name">SchoolAI</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">The safest way to introduce AI to students. Try the pre-built escape room, then see what it looks like from the teacher monitoring dashboard — live.</p>
+          <ul class="card-steps">
+            <li><span class="step-num">1</span>Go to schoolai.com and explore as a student first</li>
+            <li><span class="step-num">2</span>Try the AI Escape Room activity — play it through</li>
+            <li><span class="step-num">3</span>Switch to Teacher View to see the monitoring dashboard</li>
+            <li><span class="step-num">4</span>Try building your own Space in under 5 minutes</li>
+          </ul>
+          <div class="card-prompt"><strong>Try this prompt:</strong> "Create an escape room challenge about the American Revolution for 8th graders with 3 puzzles and a mystery to solve."</div>
+          <a href="https://schoolai.com" target="_blank" class="btn-card">Open SchoolAI ↗</a>
+        </div>
+      </div>
+
+      <div class="activity-card">
+        <div class="card-header">
+          <div class="card-header-bg"></div>
+          <div class="card-emoji">✨</div>
+          <div class="card-phase">Planning & Drafting</div>
+          <div class="card-name">Gemini</div>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Your everyday AI co-teacher. Draft emails, rubrics, lesson plans, and parent communications in seconds. The most versatile tool here — great for any subject or grade.</p>
+          <ul class="card-steps">
+            <li><span class="step-num">1</span>Go to gemini.google.com and sign in with Google</li>
+            <li><span class="step-num">2</span>Type a specific request about something you actually teach</li>
+            <li><span class="step-num">3</span>Refine the result: "Make it harder" or "Simplify for grade 3"</li>
+            <li><span class="step-num">4</span>Try chaining: lesson plan → rubric → parent newsletter</li>
+          </ul>
+          <div class="card-prompt"><strong>Try this prompt:</strong> "Write a 5th grade exit ticket on the water cycle with 3 questions at different Bloom's Taxonomy levels, including one hands-on question."</div>
+          <a href="https://gemini.google.com" target="_blank" class="btn-card">Open Gemini ↗</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <div class="section-inner">
+    <div class="section-tag">✦ Resources</div>
+    <h2 class="section-title">Take something <em>with you.</em></h2>
+    <p class="section-lead">Downloads from today's session plus links to tools you can bring back to your district.</p>
+    <div class="resources-grid">
+      <div>
+        <div class="resource-section-title">Downloads from today</div>
+        <div class="downloads-col">
+          <div class="download-card">
+            <div class="download-card-bg"></div>
+            <div class="dl-icon">📋</div>
+            <div class="dl-info">
+              <div class="dl-name">Activity Cards</div>
+              <div class="dl-desc">Step-by-step guides for each Chromebook station. Print and post.</div>
+            </div>
+            <a href="#" class="btn-dl">Download</a>
+          </div>
+          <div class="download-card">
+            <div class="download-card-bg"></div>
+            <div class="dl-icon">📄</div>
+            <div class="dl-info">
+              <div class="dl-name">Leader Brochure</div>
+              <div class="dl-desc">Trifold guide to AI maturity for district leaders. Print double-sided.</div>
+            </div>
+            <a href="#" class="btn-dl">Download</a>
+          </div>
+          <div class="download-card">
+            <div class="download-card-bg"></div>
+            <div class="dl-icon">💻</div>
+            <div class="dl-info">
+              <div class="dl-name">Choice Board App</div>
+              <div class="dl-desc">The activity finder app. Open as homepage on any Chromebook.</div>
+            </div>
+            <a href="NERIC_AI_ChoiceBoard.html" class="btn-dl" download>Download</a>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="resource-section-title">Helpful starting points</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <a href="https://www.cosn.org/edtech-topics/ai/" target="_blank" class="resource-card">
+            <div class="resource-icon">🏛️</div>
+            <div>
+              <div class="resource-name">CoSN AI Resources</div>
+              <div class="resource-desc">Frameworks, policy guides, and research on AI governance for school systems.</div>
+              <span class="resource-tag">Policy</span>
+            </div>
+          </a>
+          <a href="https://aiforeducation.io" target="_blank" class="resource-card">
+            <div class="resource-icon">🎓</div>
+            <div>
+              <div class="resource-name">AI for Education</div>
+              <div class="resource-desc">Free PD resources, prompt libraries, and AI literacy tools built for educators.</div>
+              <span class="resource-tag">Professional Dev</span>
+            </div>
+          </a>
+          <a href="https://www.commonsense.org/education/ai" target="_blank" class="resource-card">
+            <div class="resource-icon">🛡️</div>
+            <div>
+              <div class="resource-name">Common Sense AI</div>
+              <div class="resource-desc">Student safety, digital citizenship, and responsible AI use in schools.</div>
+              <span class="resource-tag">Safety</span>
+            </div>
+          </a>
+          <a href="https://www.iste.org/areas-of-focus/AI-in-education" target="_blank" class="resource-card">
+            <div class="resource-icon">📡</div>
+            <div>
+              <div class="resource-name">ISTE AI in Education</div>
+              <div class="resource-desc">Standards, research, and professional learning for AI-ready schools.</div>
+              <span class="resource-tag">Standards</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI TOOLS -->
+<section id="tools">
+  <div class="section-inner">
+    <div class="section-tag">✦ AI Tool Directory</div>
+    <h2 class="section-title">Tools worth <em>knowing.</em></h2>
+    <p class="section-lead">A curated set of AI tools relevant to K–12 district leaders. Not exhaustive — just a solid starting point.</p>
+    <div class="tools-grid">
+      <a href="https://notebooklm.google.com" target="_blank" class="tool-link">
+        <div class="tool-emoji">📓</div>
+        <div class="tool-cat">Research</div>
+        <div class="tool-name">NotebookLM</div>
+        <div class="tool-desc">Upload documents and ask questions. Summarizes, synthesizes, and generates podcasts from your sources.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+      <a href="https://schoolai.com" target="_blank" class="tool-link">
+        <div class="tool-emoji">🏫</div>
+        <div class="tool-cat">Student Safety</div>
+        <div class="tool-name">SchoolAI</div>
+        <div class="tool-desc">Student-safe AI with a live teacher monitoring dashboard. Escape rooms, tutors, and mentor spaces.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+      <a href="https://gemini.google.com" target="_blank" class="tool-link">
+        <div class="tool-emoji">✨</div>
+        <div class="tool-cat">General AI</div>
+        <div class="tool-name">Gemini</div>
+        <div class="tool-desc">Google's AI assistant. Draft emails, rubrics, lesson plans, and parent communications in seconds.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+      <a href="https://www.magicschool.ai" target="_blank" class="tool-link">
+        <div class="tool-emoji">🪄</div>
+        <div class="tool-cat">Educator Tools</div>
+        <div class="tool-name">MagicSchool AI</div>
+        <div class="tool-desc">60+ educator-specific AI tools for lesson planning, differentiation, communication, and more.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+      <a href="https://www.canva.com/ai-image-generator/" target="_blank" class="tool-link">
+        <div class="tool-emoji">🎨</div>
+        <div class="tool-cat">Creative</div>
+        <div class="tool-name">Canva AI</div>
+        <div class="tool-desc">Familiar design tool with built-in AI for generating images, presentations, and documents.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+      <a href="https://diffit.me" target="_blank" class="tool-link">
+        <div class="tool-emoji">📊</div>
+        <div class="tool-cat">Differentiation</div>
+        <div class="tool-name">Diffit</div>
+        <div class="tool-desc">Instantly adapt any reading to any level. Great for ELL students and differentiated instruction.</div>
+        <span class="tool-arrow">Visit site →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div>
+      <div class="about-tag">✦ About</div>
+      <h2 class="about-title">Built with intention.<br/><em>Led by people.</em></h2>
+      <p class="about-text">This site and everything in it was created by Julia Motler, Training Specialist at NERIC, in collaboration with Claude AI. It's a live example of what's possible when educators take time to explore these tools.</p>
+      <p class="about-text">NERIC — Northeastern Regional Information Center — supports school districts across New York's Capital Region with technology, training, and instructional resources.</p>
+      <p class="about-text">AI maturity is about systems, not software. NERIC is here to help your district build the culture, capacity, and clarity needed to lead AI with intention.</p>
+      <div class="about-contact">
+        <div class="contact-label">Get in touch</div>
+        <div class="contact-row"><div class="contact-dot"></div><div class="contact-text"><strong style="color:white;">Julia Motler</strong> — Training Specialist, NERIC</div></div>
+        <div class="contact-row"><div class="contact-dot"></div><div class="contact-text"><a href="mailto:elearning@neric.org">elearning@neric.org</a></div></div>
+        <div class="contact-row"><div class="contact-dot"></div><div class="contact-text" style="color:rgba(255,255,255,0.5);">900 Watervliet Shaker Road, Albany, NY 12205</div></div>
+      </div>
+    </div>
+    <div class="about-card">
+      <div class="about-card-title">What NERIC can help with</div>
+      <div class="pillar">
+        <div class="pillar-icon">📋</div>
+        <div><div class="pillar-title">AI Policy Development</div><div class="pillar-desc">Acceptable use frameworks, governance structures, and board communication templates.</div></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🧑‍🏫</div>
+        <div><div class="pillar-title">Staff Professional Development</div><div class="pillar-desc">Workshops, coaching, and on-demand learning for educators at every comfort level.</div></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">🔒</div>
+        <div><div class="pillar-title">Student Data Safety</div><div class="pillar-desc">Vetting tools, FERPA guidance, and guardrails for responsible AI use with students.</div></div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-icon">📈</div>
+        <div><div class="pillar-title">District AI Planning</div><div class="pillar-desc">Strategic roadmaps, maturity assessments, and implementation support.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Explore. Play. <span>Teach.</span></div>
+  <div class="footer-text">CoSN 2026 · NERIC AI Playground · Built with Claude AI</div>
+  <div class="footer-right">© 2026 NERIC<br/>Albany, NY</div>
+</footer>
+
+<script>
+(function(){
+  var Qs=[
+    {text:"What's your main goal here today?",opts:[{label:"Save time on planning or admin tasks",val:"productivity"},{label:"See how AI can engage my students differently",val:"student"},{label:"Just explore — I'm curious what AI can do!",val:"explore"}]},
+    {text:"How comfortable are you with AI tools right now?",opts:[{label:"Pretty new to it — keeping it simple",val:"beginner"},{label:"I've tried a few things, ready for more",val:"mid"},{label:"I use AI regularly and want to go deeper",val:"advanced"}]},
+    {text:"Which sounds most exciting to you?",opts:[{label:"Asking AI questions about my own documents",val:"notebook"},{label:"Watching students interact with AI in real time",val:"schoolai"},{label:"Generating lesson ideas, emails, or classroom content",val:"gemini"}]}
+  ];
+  var Tools={
+    notebooklm:{name:"NotebookLM",sub:"AI-powered research & curriculum planning",url:"https://notebooklm.google.com",
+      why:{productivity:"NotebookLM lets you upload documents you already have and instantly get summaries, key ideas, or discussion questions — without reading everything yourself.",student:"NotebookLM's Audio Overview turns your content into a podcast-style summary that students and teachers find surprisingly engaging.",explore:"NotebookLM is a great 'wow moment' tool — upload anything and watch AI instantly understand it. A perfect starting point."},
+      tip:{beginner:"Upload one PDF and ask 'What are the 5 main ideas?' You'll be amazed at the response.",mid:"Try the Audio Overview button after uploading — it creates a short AI podcast about your content.",advanced:"Upload multiple documents and ask 'What themes appear across all of these?' to see its synthesis power."},
+      prompt:"What are the 5 most important ideas in this document, and what discussion questions could I use with students?"},
+    schoolai:{name:"SchoolAI",sub:"Student-safe AI with live teacher monitoring",url:"https://schoolai.com",
+      why:{productivity:"SchoolAI's escape room builder generates interactive student activities in minutes.",student:"Watch student conversations in real time from the teacher dashboard — the safest way to introduce AI in your classroom.",explore:"Try the escape room as a student, then flip to Teacher View to see the monitoring tools — it's eye-opening."},
+      tip:{beginner:"Play the escape room as a student first. Then switch to Teacher View. No setup needed.",mid:"After the escape room, explore the Tutor and Mentor space types for more ideas.",advanced:"Build your own Space: pick a subject, set guardrails, and publish in under 5 minutes."},
+      prompt:"Create an escape room challenge about the water cycle for 5th graders with 3 clues and a mystery to solve."},
+    gemini:{name:"Gemini",sub:"Your everyday AI co-teacher",url:"https://gemini.google.com",
+      why:{productivity:"Gemini is built for this — drafting emails, rubrics, newsletters, and lesson plans in seconds.",student:"Gemini can generate differentiated materials at different reading levels across Bloom's levels — all in one prompt.",explore:"The most versatile tool here. Ask it anything — a great first stop for curious educators."},
+      tip:{beginner:"Be specific: try 'Write a 5-question exit ticket for 4th grade fractions' rather than something vague.",mid:"After your first result, refine it: 'Make question 3 harder' or 'Rewrite for 2nd grade reading level.'",advanced:"Chain tasks in one conversation: lesson plan → rubric → parent newsletter, all in a row."},
+      prompt:"Write a 5th grade exit ticket on the water cycle with 3 questions at different Bloom's Taxonomy levels, including one hands-on question."}
+  };
+
+  var cur=0,answers=[],picked=null;
+
+  function qshow(id){
+    document.querySelectorAll('.qapp .qscreen').forEach(function(s){s.classList.remove('on');});
+    document.getElementById(id).classList.add('on');
+  }
+
+  function renderQ(){
+    var q=Qs[cur]; picked=null;
+    document.getElementById('qnum').textContent='Question '+(cur+1)+' of 3';
+    document.getElementById('qtxt').textContent=q.text;
+    document.getElementById('qprog').style.width=(((cur+1)/3)*100)+'%';
+    document.getElementById('qprogtxt').textContent=(cur+1)+'/3';
+    var btn=document.getElementById('qnext');
+    btn.textContent=cur===2?'See my recommendation →':'Next →';
+    btn.classList.remove('on');
+    var c=document.getElementById('qopts'); c.innerHTML='';
+    q.opts.forEach(function(o){
+      var d=document.createElement('div'); d.className='opt';
+      d.innerHTML='<div class="dring"><div class="dinn"></div></div><div class="olbl">'+o.label+'</div>';
+      d.addEventListener('click',function(){
+        c.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');});
+        d.classList.add('sel'); picked=o.val;
+        document.getElementById('qnext').classList.add('on');
+      });
+      c.appendChild(d);
+    });
+  }
+
+  function advance(){
+    if(!picked)return;
+    answers.push(picked);
+    if(cur<2){cur++;renderQ();}else{showResult();}
+  }
+
+  function showResult(){
+    var interest=answers[2],goal=answers[0],comfort=answers[1];
+    var key=interest==='notebook'?'notebooklm':interest==='schoolai'?'schoolai':interest==='gemini'?'gemini':goal==='productivity'?'gemini':goal==='student'?'schoolai':'notebooklm';
+    var t=Tools[key];
+    document.getElementById('rtool').textContent=t.name;
+    document.getElementById('rsub').textContent=t.sub;
+    document.getElementById('rwhy').textContent=t.why[goal]||t.why.explore;
+    document.getElementById('rtip').textContent=t.tip[comfort]||t.tip.mid;
+    document.getElementById('rprompt').textContent='"'+t.prompt+'"';
+    document.getElementById('rlaunch').onclick=function(){window.open(t.url,'_blank');};
+    qshow('q-result');
+  }
+
+  document.getElementById('q-start').addEventListener('click',function(){cur=0;answers=[];picked=null;renderQ();qshow('q-quiz');});
+  document.getElementById('qnext').addEventListener('click',advance);
+  document.getElementById('ragain').addEventListener('click',function(){cur=0;answers=[];picked=null;renderQ();qshow('q-quiz');});
+})();
+</script>
+</body>
+</html>
